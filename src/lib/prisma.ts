@@ -19,6 +19,7 @@ const WRITE_OPS = new Set([
 type PersistClient = PrismaClient;
 
 let persistSuspended = 0;
+let blobUnavailable = false;
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PersistClient;
@@ -37,7 +38,7 @@ function remoteEnabled() {
 }
 
 function activeDbFile() {
-  return remoteEnabled() ? RUNTIME_DB : configuredDbFile();
+  return remoteEnabled() && !blobUnavailable ? RUNTIME_DB : configuredDbFile();
 }
 
 function createClient() {
@@ -62,7 +63,7 @@ function createClient() {
 }
 
 async function persistDatabase() {
-  if (!remoteEnabled() || !fs.existsSync(activeDbFile())) return;
+  if (!remoteEnabled() || blobUnavailable || !fs.existsSync(activeDbFile())) return;
 
   const { put } = await import("@vercel/blob");
   const Database = (await import("better-sqlite3")).default;
@@ -86,17 +87,18 @@ async function persistDatabase() {
 }
 
 async function syncRemoteDatabase() {
-  const { get, BlobNotFoundError } = await import("@vercel/blob");
-  let result = null;
+  const { get } = await import("@vercel/blob");
+  let result: Awaited<ReturnType<typeof get>> | undefined;
 
   try {
     result = await get(BLOB_PATH, {
       access: "private",
-      useCache: false,
       ...(globalForPrisma.dbEtag ? { ifNoneMatch: globalForPrisma.dbEtag } : {}),
     });
   } catch (error) {
-    if (!(error instanceof BlobNotFoundError)) throw error;
+    console.error("No se pudo leer la base publicada. Se usa la copia del despliegue.", error);
+    blobUnavailable = true;
+    return;
   }
 
   if (result?.statusCode === 304 && fs.existsSync(RUNTIME_DB)) {
