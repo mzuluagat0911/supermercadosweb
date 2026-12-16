@@ -1,17 +1,30 @@
 import { HrForm } from "@/components/rrhh/HrForm";
 import { JobOpenings } from "@/components/rrhh/JobOpenings";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export const metadata = {
   title: "RRHH",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function RrhhPage() {
-  const areas = await prisma.hrArea.findMany({
-    where: { active: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  const prisma = await getPrisma();
+  const [areas, jobs, settings] = await Promise.all([
+    prisma.hrArea.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+    prisma.jobOpening.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+    prisma.siteSettings.findUnique({ where: { id: "default" } }),
+  ]);
+  const whatsapp = settings?.hrWhatsapp ?? "";
+  const email = settings?.hrEmail ?? "";
+  const prettyPhone = whatsapp.replace(/^57/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 
   return (
     <div>
@@ -26,17 +39,19 @@ export default async function RrhhPage() {
         </div>
       </section>
 
-      <section className="section-container py-16">
-        <SectionHeading
-          align="left"
-          eyebrow="Vacantes abiertas"
-          title="¡Únete a nuestro equipo!"
-          description="Postúlate por WhatsApp al 316 301 0885 o envía tu hoja de vida a gestion.elahorro@gmail.com."
-        />
-        <div className="mt-10">
-          <JobOpenings />
-        </div>
-      </section>
+      {jobs.length > 0 && (
+        <section className="section-container py-16">
+          <SectionHeading
+            align="left"
+            eyebrow="Vacantes abiertas"
+            title="¡Únete a nuestro equipo!"
+            description={`Postúlate por WhatsApp al ${prettyPhone || whatsapp} o envía tu hoja de vida a ${email}.`}
+          />
+          <div className="mt-10">
+            <JobOpenings jobs={jobs} />
+          </div>
+        </section>
+      )}
 
       <section className="section-container pb-16">
         <div className="mx-auto max-w-3xl">

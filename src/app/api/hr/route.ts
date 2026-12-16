@@ -1,14 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
-import { prisma } from "@/lib/prisma";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = [
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
+import { getPrisma } from "@/lib/prisma";
+import { saveUploadedCv } from "@/lib/uploads";
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,33 +23,11 @@ export async function POST(request: NextRequest) {
     let cvUrl: string | null = null;
 
     if (cvFile instanceof File && cvFile.size > 0) {
-      if (cvFile.size > MAX_FILE_SIZE) {
-        return NextResponse.json(
-          { error: "El archivo CV no puede superar 5 MB." },
-          { status: 400 },
-        );
-      }
-
-      if (!ALLOWED_TYPES.includes(cvFile.type)) {
-        return NextResponse.json(
-          { error: "Formato de CV no permitido. Usa PDF o Word." },
-          { status: 400 },
-        );
-      }
-
-      const uploadsDir = path.join(process.cwd(), "public", "uploads", "cv");
-      await mkdir(uploadsDir, { recursive: true });
-
-      const safeName = cvFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const fileName = `${Date.now()}-${safeName}`;
-      const buffer = Buffer.from(await cvFile.arrayBuffer());
-      await writeFile(path.join(uploadsDir, fileName), buffer);
-
       cvFileName = cvFile.name;
-      cvUrl = `/uploads/cv/${fileName}`;
+      cvUrl = await saveUploadedCv(cvFile);
     }
 
-    const application = await prisma.hrApplication.create({
+    const application = await (await getPrisma()).hrApplication.create({
       data: {
         fullName,
         phone,
@@ -70,10 +40,8 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ success: true, id: application.id });
-  } catch {
-    return NextResponse.json(
-      { error: "No se pudo procesar la solicitud." },
-      { status: 500 },
-    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "No se pudo procesar la solicitud.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

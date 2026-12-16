@@ -1,7 +1,10 @@
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminHomePage() {
+  const prisma = await getPrisma();
   const [activeBanners, activeSeparataItems, activeTickerItems, pendingApplications, totalApplications] =
     await Promise.all([
       prisma.banner.count({ where: { active: true } }),

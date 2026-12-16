@@ -1,12 +1,12 @@
 import { StoreLocator } from "@/components/stores/StoreLocator";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export const metadata = {
   title: "Dónde estamos",
 };
 
 export default async function DondeEstamosPage() {
-  const stores = await prisma.store.findMany({
+  const stores = await (await getPrisma()).store.findMany({
     where: { active: true },
     orderBy: [{ brand: "asc" }, { sortOrder: "asc" }],
   });

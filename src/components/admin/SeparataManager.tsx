@@ -20,6 +20,7 @@ export function SeparataManager() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [bulkFiles, setBulkFiles] = useState<File[]>([]);
   const [showForm, setShowForm] = useState(false);
 
   async function loadItems() {
@@ -84,6 +85,50 @@ export function SeparataManager() {
     resetForm();
   }
 
+  async function handleBulk(event: React.FormEvent) {
+    event.preventDefault();
+    if (bulkFiles.length === 0) return;
+    if (!confirm("Esto reemplaza todas las páginas de la separata por las imágenes que seleccionaste. ¿Continuar?")) {
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    const formData = new FormData();
+    formData.set("replace", "true");
+    bulkFiles.forEach((file) => formData.append("images", file));
+
+    const response = await fetch("/api/admin/separata/bulk", { method: "POST", body: formData });
+    const data = await response.json();
+    setSaving(false);
+
+    if (!response.ok) {
+      setError(data.error ?? "No se pudo publicar la separata.");
+      return;
+    }
+
+    setItems(data);
+    setBulkFiles([]);
+  }
+
+  async function moveItem(id: string, direction: -1 | 1) {
+    const ordered = [...items].sort((a, b) => a.sortOrder - b.sortOrder);
+    const index = ordered.findIndex((item) => item.id === id);
+    const target = index + direction;
+    if (target < 0 || target >= ordered.length) return;
+
+    const next = [...ordered];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+
+    const response = await fetch("/api/admin/separata", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: next.map((item) => item.id) }),
+    });
+    if (response.ok) setItems(await response.json());
+  }
+
   async function handleDelete(id: string) {
     if (!confirm("¿Eliminar esta imagen de la separata?")) return;
 
@@ -104,7 +149,7 @@ export function SeparataManager() {
         <div>
           <h2 className="font-display text-2xl font-semibold">Separata de ofertas</h2>
           <p className="mt-1 text-sm text-muted">
-            Sube imágenes cuadradas 1080×1080 con los descuentos de la semana.
+            Sube las páginas en el orden en que deben verse. JPG, PNG o WebP, máximo 4 MB cada una.
           </p>
         </div>
         <button
@@ -119,6 +164,34 @@ export function SeparataManager() {
           Nueva imagen
         </button>
       </div>
+
+      <form onSubmit={handleBulk} className="rounded-2xl border border-border bg-white p-6 shadow-sm">
+        <h3 className="text-lg font-semibold">Reemplazar toda la separata</h3>
+        <p className="mt-1 text-sm text-muted">
+          Selecciona todas las páginas juntas, en el orden correcto. Las anteriores se quitan.
+        </p>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          onChange={(event) => setBulkFiles(Array.from(event.target.files ?? []))}
+          className="mt-4 block w-full text-sm"
+        />
+        {bulkFiles.length > 0 && (
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-muted">
+            {bulkFiles.map((file) => (
+              <li key={`${file.name}-${file.size}`}>{file.name}</li>
+            ))}
+          </ol>
+        )}
+        <button
+          type="submit"
+          disabled={saving || bulkFiles.length === 0}
+          className="mt-4 rounded-xl bg-[#1b1310] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+        >
+          {saving ? "Publicando..." : "Publicar páginas"}
+        </button>
+      </form>
 
       {showForm && (
         <form
@@ -233,6 +306,20 @@ export function SeparataManager() {
                 )}
               </div>
               <div className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  onClick={() => moveItem(item.id, -1)}
+                  className="rounded-xl border border-border px-2.5 py-2 text-xs font-semibold hover:bg-gray-50"
+                >
+                  Subir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveItem(item.id, 1)}
+                  className="rounded-xl border border-border px-2.5 py-2 text-xs font-semibold hover:bg-gray-50"
+                >
+                  Bajar
+                </button>
                 <button
                   type="button"
                   onClick={() => startEdit(item)}

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Target, Eye, Sparkles, Check, HeartHandshake } from "lucide-react";
 import { BrandLogos } from "@/components/brand/BrandLogos";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export const metadata = {
   title: "Quiénes somos",
@@ -17,7 +17,7 @@ const VALUES = [
 ] as const;
 
 export default async function QuienesSomosPage() {
-  const about = await prisma.aboutContent.findUnique({ where: { id: "default" } });
+  const about = await (await getPrisma()).aboutContent.findUnique({ where: { id: "default" } });
 
   if (!about) {
     return (

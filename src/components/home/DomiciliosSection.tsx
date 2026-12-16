@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Truck, MessageCircle, MapPin } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-export function DomiciliosSection() {
+export function DomiciliosSection({ storeCount = 5 }: { storeCount?: number }) {
   return (
     <section className="bg-gradient-to-b from-white to-[#fff7f5] py-20">
       <div className="section-container">
@@ -19,7 +19,7 @@ export function DomiciliosSection() {
             </div>
             <h3 className="text-lg font-semibold">1. Elige tu sucursal</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Consulta nuestras 5 sedes y selecciona la más cercana a tu ubicación.
+              Consulta nuestras {storeCount} sedes y selecciona la más cercana a tu ubicación.
             </p>
           </div>
 

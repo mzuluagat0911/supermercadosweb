@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { batchWrites, getPrisma } from "@/lib/prisma";
 import { saveUploadedImage } from "@/lib/uploads";
 
 export async function GET() {
-  const items = await prisma.separataItem.findMany({
+  const items = await (await getPrisma()).separataItem.findMany({
     orderBy: { sortOrder: "asc" },
   });
   return NextResponse.json(items);
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const item = await prisma.separataItem.create({
+    const item = await (await getPrisma()).separataItem.create({
       data: { title, link, imageUrl, sortOrder, active },
     });
 
@@ -43,5 +43,33 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error al crear la separata.";
     return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+
+    if (ids.length === 0) {
+      return NextResponse.json({ error: "No hay páginas para ordenar." }, { status: 400 });
+    }
+
+    const prisma = await getPrisma();
+    await batchWrites(() =>
+      Promise.all(
+        ids.map((id: string, index: number) =>
+          prisma.separataItem.update({
+            where: { id },
+            data: { sortOrder: index + 1 },
+          }),
+        ),
+      ),
+    );
+
+    const items = await prisma.separataItem.findMany({ orderBy: { sortOrder: "asc" } });
+    return NextResponse.json(items);
+  } catch {
+    return NextResponse.json({ error: "No se pudo reordenar la separata." }, { status: 500 });
   }
 }

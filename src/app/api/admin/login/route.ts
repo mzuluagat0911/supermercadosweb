@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { createSessionToken, setSessionCookie } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
 
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const user = await prisma.adminUser.findUnique({
+    const user = await (await getPrisma()).adminUser.findUnique({
       where: { email: String(email).trim().toLowerCase() },
     });
 

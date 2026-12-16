@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export async function GET() {
-  const stores = await prisma.store.findMany({
+  const stores = await (await getPrisma()).store.findMany({
     where: { active: true },
     orderBy: [{ brand: "asc" }, { sortOrder: "asc" }],
   });

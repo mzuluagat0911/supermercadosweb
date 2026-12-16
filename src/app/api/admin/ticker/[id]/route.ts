@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -22,7 +22,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const item = await prisma.promoTickerItem.update({
+    const item = await (await getPrisma()).promoTickerItem.update({
       where: { id },
       data: { emoji, text, href, sortOrder, active },
     });
@@ -37,7 +37,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
 
   try {
-    await prisma.promoTickerItem.delete({ where: { id } });
+    await (await getPrisma()).promoTickerItem.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "No se pudo eliminar." }, { status: 404 });

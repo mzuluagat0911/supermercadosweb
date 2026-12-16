@@ -1,9 +1,12 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 async function getLayoutData() {
+  const prisma = await getPrisma();
   const [stores, settings] = await Promise.all([
     prisma.store.findMany({
       where: { active: true },

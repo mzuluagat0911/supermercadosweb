@@ -3,10 +3,13 @@ import { SeparataSection } from "@/components/home/SeparataSection";
 import { DomiciliosSection } from "@/components/home/DomiciliosSection";
 import { StoresPreview } from "@/components/home/StoresPreview";
 import { PromoTicker } from "@/components/layout/PromoTicker";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [banners, stores, tickerItems, separataItems] = await Promise.all([
+  const prisma = await getPrisma();
+  const [banners, stores, tickerItems, separataItems, settings] = await Promise.all([
     prisma.banner.findMany({
       where: { active: true },
       orderBy: { sortOrder: "asc" },
@@ -23,14 +26,19 @@ export default async function HomePage() {
       where: { active: true },
       orderBy: { sortOrder: "asc" },
     }),
+    prisma.siteSettings.findUnique({ where: { id: "default" } }),
   ]);
 
   return (
     <>
       <HeroSlider banners={banners} />
       <PromoTicker items={tickerItems} />
-      <SeparataSection items={separataItems} />
-      <DomiciliosSection />
+      <SeparataSection
+        items={separataItems}
+        title={settings?.separataTitle}
+        description={settings?.separataDescription}
+      />
+      <DomiciliosSection storeCount={stores.length} />
       <StoresPreview stores={stores} />
     </>
   );

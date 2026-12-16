@@ -2,10 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bot,
+  Briefcase,
+  Building2,
   ImageIcon,
+  MapPin,
   Megaphone,
   Newspaper,
   Package,
+  Settings,
   ShoppingCart,
   Sparkles,
   Users,
@@ -44,11 +48,39 @@ const MODULES = [
     accent: "bg-[#e8f4ff] text-[#0072ff]",
   },
   {
+    href: "/admin/sedes",
+    title: "Sedes",
+    description: "Fotos, direcciones, teléfonos y WhatsApp de cada punto.",
+    icon: MapPin,
+    accent: "bg-[#e8f4ff] text-[#0072ff]",
+  },
+  {
+    href: "/admin/vacantes",
+    title: "Vacantes",
+    description: "Publica o retira los afiches de Trabaja con nosotros.",
+    icon: Briefcase,
+    accent: "bg-centro-light text-centro-dark",
+  },
+  {
     href: "/admin/rrhh",
     title: "Postulaciones RRHH",
-    description: "Revisa hojas de vida y el estado de cada candidato.",
+    description: "Revisa hojas de vida y las áreas del formulario.",
     icon: Users,
     accent: "bg-centro-light text-centro-dark",
+  },
+  {
+    href: "/admin/quienes-somos",
+    title: "Quiénes somos",
+    description: "Edita la descripción, la visión y la misión.",
+    icon: Building2,
+    accent: "bg-[#eef6ee] text-[#1a7a32]",
+  },
+  {
+    href: "/admin/ajustes",
+    title: "Ajustes del sitio",
+    description: "Título de la separata, redes, correos y contraseña.",
+    icon: Settings,
+    accent: "bg-[#f4f0ea] text-[#5c4636]",
   },
 ];
 
@@ -115,7 +147,7 @@ export function AdminDashboard({ stats }: AdminDashboardProps) {
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {MODULES.map(({ href, title, description, icon: Icon, accent }) => (
             <Link
               key={href}

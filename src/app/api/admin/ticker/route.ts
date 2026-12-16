@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export async function GET() {
-  const items = await prisma.promoTickerItem.findMany({
+  const items = await (await getPrisma()).promoTickerItem.findMany({
     orderBy: { sortOrder: "asc" },
   });
   return NextResponse.json(items);
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const item = await prisma.promoTickerItem.create({
+    const item = await (await getPrisma()).promoTickerItem.create({
       data: { emoji, text, href, sortOrder, active },
     });
 

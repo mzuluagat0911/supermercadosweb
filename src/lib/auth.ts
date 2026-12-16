@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 const SESSION_COOKIE = "admin_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 días
@@ -67,7 +67,7 @@ export async function requireAdminSession() {
     return null;
   }
 
-  const user = await prisma.adminUser.findUnique({
+  const user = await (await getPrisma()).adminUser.findUnique({
     where: { id: session.userId },
     select: { id: true, email: true, name: true },
   });

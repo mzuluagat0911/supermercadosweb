@@ -34,40 +34,11 @@ export function HeroSlider({ banners }: HeroSliderProps) {
   const banner = banners[current];
   const gradient = GRADIENTS[current % GRADIENTS.length];
   const isArtwork = /\.(png|jpe?g|webp)$/i.test(banner.imageUrl);
-  const isCover = banner.imageUrl.includes("/banners/dejate-encantar");
-  const isPortrait = isCover || banner.imageUrl.includes("/images/separata/");
-  const isQuincenazo = banner.imageUrl.includes("quincenazo-locura");
-  const isTrasnochon = banner.imageUrl.includes("gran-trasnochon-30-octubre");
 
   return (
     <section className="relative overflow-hidden">
-      {isArtwork && isPortrait ? (
-        <div key={banner.id} className="flex justify-center bg-white px-4 py-6 sm:px-8">
-          <Image
-            src={banner.imageUrl}
-            alt={banner.title}
-            width={isCover ? 1200 : 837}
-            height={isCover ? 1600 : 1024}
-            quality={90}
-            priority
-            sizes="(max-width: 768px) 100vw, 720px"
-            className="h-auto max-h-[82vh] w-auto max-w-full rounded-2xl shadow-[0_18px_50px_-28px_rgba(40,20,10,0.45)]"
-          />
-        </div>
-      ) : isArtwork ? (
-        <div key={banner.id} className="w-full bg-white">
-          <Image
-            src={banner.imageUrl}
-            alt={banner.title}
-            width={isQuincenazo || isTrasnochon ? 1600 : 3840}
-            height={isQuincenazo ? 404 : isTrasnochon ? 500 : 1200}
-            quality={90}
-            priority
-            sizes="100vw"
-            className="h-auto w-full"
-            style={{ width: "100%", height: "auto" }}
-          />
-        </div>
+      {isArtwork ? (
+        <CampaignArtwork key={banner.id} src={banner.imageUrl} alt={banner.title} />
       ) : (
       <div className={`relative min-h-[520px] ${gradient}`}>
         <div className="absolute inset-0 opacity-20">
@@ -165,5 +136,28 @@ export function HeroSlider({ banners }: HeroSliderProps) {
           </>
         )}
     </section>
+  );
+}
+
+function CampaignArtwork({ src, alt }: { src: string; alt: string }) {
+  const [portrait, setPortrait] = useState(false);
+
+  return (
+    <div className={portrait ? "flex justify-center bg-white px-4 py-6 sm:px-8" : "w-full bg-white"}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={(event) => {
+          const image = event.currentTarget;
+          setPortrait(image.naturalHeight > image.naturalWidth);
+        }}
+        className={
+          portrait
+            ? "h-auto max-h-[82vh] w-auto max-w-full rounded-2xl shadow-[0_18px_50px_-28px_rgba(40,20,10,0.45)]"
+            : "h-auto w-full"
+        }
+      />
+    </div>
   );
 }

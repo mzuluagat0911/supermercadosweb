@@ -1,44 +1,26 @@
 import Image from "next/image";
 import { Mail, MessageCircle } from "lucide-react";
+import type { JobOpening } from "@/generated/prisma/client";
 
-const CONTACT_WHATSAPP = "573163010885";
-const CONTACT_EMAIL = "gestion.elahorro@gmail.com";
+type JobOpeningsProps = {
+  jobs: JobOpening[];
+};
 
-const OPENINGS = [
-  {
-    id: "auxiliar-carnes",
-    title: "Auxiliar de carnes",
-    brand: "Supermercados El Ahorro",
-    imageUrl: "/images/empleos/auxiliar-carnes-el-ahorro.jpg",
-    salary: "$1.895.850 + auxilio de transporte + bono de alimentación de $100.000",
-    details: [
-      "Lunes a domingo, 1 día de descanso a la semana",
-      "Turnos rotativos de 7 horas entre 7:00 a.m. y 8:00 p.m.",
-      "Labores de carnicería, cortes y manejo de herramientas",
-    ],
-  },
-  {
-    id: "auxiliar-bodega",
-    title: "Auxiliar de bodega",
-    brand: "Supermercado Del Centro",
-    imageUrl: "/images/empleos/auxiliar-bodega-del-centro.jpg",
-    salary: "$1.750.905 + auxilio de transporte",
-    details: [
-      "Lunes a domingo, 1 día de descanso a la semana",
-      "Turnos rotativos de 7 horas entre 7:00 a.m. y 8:00 p.m.",
-      "Experiencia como auxiliar de bodega en supermercado",
-    ],
-  },
-];
+export function JobOpenings({ jobs }: JobOpeningsProps) {
+  if (jobs.length === 0) return null;
 
-export function JobOpenings() {
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      {OPENINGS.map((job) => {
+      {jobs.map((job) => {
+        const details = job.details
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
         const message = encodeURIComponent(
           `Hola, quiero postularme a la vacante de ${job.title} en ${job.brand}.`,
         );
         const subject = encodeURIComponent(`Postulación: ${job.title} - ${job.brand}`);
+        const whatsapp = job.whatsapp.replace(/\D/g, "");
 
         return (
           <article
@@ -66,14 +48,14 @@ export function JobOpenings() {
               <h3 className="mt-1 text-xl font-semibold">{job.title}</h3>
               <p className="mt-2 text-sm font-semibold text-ahorro">{job.salary}</p>
               <ul className="mt-3 space-y-1 text-sm text-muted">
-                {job.details.map((detail) => (
+                {details.map((detail) => (
                   <li key={detail}>• {detail}</li>
                 ))}
               </ul>
 
               <div className="mt-auto flex flex-wrap gap-2 pt-5">
                 <a
-                  href={`https://wa.me/${CONTACT_WHATSAPP}?text=${message}`}
+                  href={`https://wa.me/${whatsapp}?text=${message}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1ebe57]"
@@ -82,7 +64,7 @@ export function JobOpenings() {
                   Postularme por WhatsApp
                 </a>
                 <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}
+                  href={`mailto:${job.email}?subject=${subject}`}
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-medium transition hover:bg-gray-50"
                 >
                   <Mail className="h-4 w-4" />

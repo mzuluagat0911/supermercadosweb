@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { saveUploadedImage } from "@/lib/uploads";
 
 type RouteContext = {
@@ -8,7 +8,7 @@ type RouteContext = {
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const banner = await prisma.banner.findUnique({ where: { id } });
+  const banner = await (await getPrisma()).banner.findUnique({ where: { id } });
 
   if (!banner) {
     return NextResponse.json({ error: "Banner no encontrado." }, { status: 404 });
@@ -20,7 +20,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
-    const existing = await prisma.banner.findUnique({ where: { id } });
+    const existing = await (await getPrisma()).banner.findUnique({ where: { id } });
 
     if (!existing) {
       return NextResponse.json({ error: "Banner no encontrado." }, { status: 404 });
@@ -50,7 +50,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       imageUrl = await saveUploadedImage(imageFile, "banners");
     }
 
-    const banner = await prisma.banner.update({
+    const banner = await (await getPrisma()).banner.update({
       where: { id },
       data: {
         tag,
@@ -76,7 +76,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
 
   try {
-    await prisma.banner.delete({ where: { id } });
+    await (await getPrisma()).banner.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "No se pudo eliminar el banner." }, { status: 404 });

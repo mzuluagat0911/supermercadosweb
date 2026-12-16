@@ -116,7 +116,7 @@ export function BannersManager() {
         <div>
           <h2 className="font-display text-2xl font-semibold">Banners principales</h2>
           <p className="mt-1 text-sm text-muted">
-            Sube las imágenes del slider de la home (Quincenazo, Trasnochón, etc.).
+            Sube la imagen de la campaña. Si es horizontal ocupa todo el ancho; si es vertical queda centrada. JPG, PNG o WebP, máximo 4 MB.
           </p>
         </div>
         <button

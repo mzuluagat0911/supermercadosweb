@@ -10,9 +10,11 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 
 type SeparataSectionProps = {
   items: SeparataItem[];
+  title?: string;
+  description?: string;
 };
 
-export function SeparataSection({ items }: SeparataSectionProps) {
+export function SeparataSection({ items, title, description }: SeparataSectionProps) {
   const [page, setPage] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -82,8 +84,10 @@ export function SeparataSection({ items }: SeparataSectionProps) {
           <SectionHeading
             align="left"
             eyebrow="Separata"
-            title="Gran Trasnochón"
-            description="Viernes 30 de octubre, desde las 4:00 p.m. hasta el cierre. Pasa las páginas como en el periódico de ofertas."
+            title={title || "Ofertas"}
+            description={
+              description || "Pasa las páginas como en el periódico de ofertas."
+            }
           />
           <Link
             href="/donde-estamos"

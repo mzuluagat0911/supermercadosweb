@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { saveUploadedImage } from "@/lib/uploads";
 
 export async function GET() {
-  const banners = await prisma.banner.findMany({
+  const banners = await (await getPrisma()).banner.findMany({
     orderBy: { sortOrder: "asc" },
   });
   return NextResponse.json(banners);
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const banner = await prisma.banner.create({
+    const banner = await (await getPrisma()).banner.create({
       data: {
         tag,
         title,

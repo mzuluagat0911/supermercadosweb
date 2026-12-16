@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -16,7 +16,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "Estado no válido." }, { status: 400 });
     }
 
-    const application = await prisma.hrApplication.update({
+    const application = await (await getPrisma()).hrApplication.update({
       where: { id },
       data: { status },
     });

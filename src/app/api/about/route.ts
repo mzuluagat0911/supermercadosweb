@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 export async function GET() {
-  const about = await prisma.aboutContent.findUnique({ where: { id: "default" } });
+  const about = await (await getPrisma()).aboutContent.findUnique({ where: { id: "default" } });
   return NextResponse.json(about);
 }

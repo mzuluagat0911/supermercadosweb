@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { saveUploadedImage } from "@/lib/uploads";
 
 type RouteContext = {
@@ -8,7 +8,7 @@ type RouteContext = {
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const item = await prisma.separataItem.findUnique({ where: { id } });
+  const item = await (await getPrisma()).separataItem.findUnique({ where: { id } });
 
   if (!item) {
     return NextResponse.json({ error: "Ítem no encontrado." }, { status: 404 });
@@ -20,7 +20,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
-    const existing = await prisma.separataItem.findUnique({ where: { id } });
+    const existing = await (await getPrisma()).separataItem.findUnique({ where: { id } });
 
     if (!existing) {
       return NextResponse.json({ error: "Ítem no encontrado." }, { status: 404 });
@@ -43,7 +43,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       imageUrl = await saveUploadedImage(imageFile, "separata");
     }
 
-    const item = await prisma.separataItem.update({
+    const item = await (await getPrisma()).separataItem.update({
       where: { id },
       data: { title, link, imageUrl, sortOrder, active },
     });
@@ -59,7 +59,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
 
   try {
-    await prisma.separataItem.delete({ where: { id } });
+    await (await getPrisma()).separataItem.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "No se pudo eliminar el ítem." }, { status: 404 });

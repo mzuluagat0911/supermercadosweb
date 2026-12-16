@@ -9,6 +9,7 @@ const adapter = new PrismaBetterSqlite3({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  await prisma.jobOpening.deleteMany();
   await prisma.banner.deleteMany();
   await prisma.promoTickerItem.deleteMany();
   await prisma.separataItem.deleteMany();
@@ -246,7 +247,45 @@ async function main() {
       contactEmail: "contacto@supermercadosgrupo.com",
       instagramUrl: "https://instagram.com/supermercadosgrupo",
       facebookUrl: "https://facebook.com/supermercadosgrupo",
+      separataTitle: "Gran Trasnochón",
+      separataDescription:
+        "Viernes 30 de octubre, desde las 4:00 p.m. hasta el cierre. Pasa las páginas como en el periódico de ofertas.",
+      hrWhatsapp: "573163010885",
+      hrEmail: "gestion.elahorro@gmail.com",
     },
+  });
+
+  await prisma.jobOpening.createMany({
+    data: [
+      {
+        title: "Auxiliar de carnes",
+        brand: "Supermercados El Ahorro",
+        imageUrl: "/images/empleos/auxiliar-carnes-el-ahorro.jpg",
+        salary: "$1.895.850 + auxilio de transporte + bono de alimentación de $100.000",
+        details: [
+          "Lunes a domingo, 1 día de descanso a la semana",
+          "Turnos rotativos de 7 horas entre 7:00 a.m. y 8:00 p.m.",
+          "Labores de carnicería, cortes y manejo de herramientas",
+        ].join("\n"),
+        whatsapp: "573163010885",
+        email: "gestion.elahorro@gmail.com",
+        sortOrder: 1,
+      },
+      {
+        title: "Auxiliar de bodega",
+        brand: "Supermercado Del Centro",
+        imageUrl: "/images/empleos/auxiliar-bodega-del-centro.jpg",
+        salary: "$1.750.905 + auxilio de transporte",
+        details: [
+          "Lunes a domingo, 1 día de descanso a la semana",
+          "Turnos rotativos de 7 horas entre 7:00 a.m. y 8:00 p.m.",
+          "Experiencia como auxiliar de bodega en supermercado",
+        ].join("\n"),
+        whatsapp: "573163010885",
+        email: "gestion.elahorro@gmail.com",
+        sortOrder: 2,
+      },
+    ],
   });
 
   await prisma.hrArea.createMany({

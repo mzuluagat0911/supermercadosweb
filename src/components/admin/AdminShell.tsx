@@ -7,13 +7,17 @@ import {
   ImageIcon,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Megaphone,
   Package,
+  Settings,
   ShoppingCart,
   Users,
   ExternalLink,
   Sparkles,
   Newspaper,
+  Briefcase,
+  Building2,
 } from "lucide-react";
 import { BrandLogos } from "@/components/brand/BrandLogos";
 
@@ -22,7 +26,11 @@ const NAV = [
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/separata", label: "Separata", icon: Newspaper },
   { href: "/admin/ticker", label: "Franja promos", icon: Megaphone },
+  { href: "/admin/sedes", label: "Sedes", icon: MapPin },
+  { href: "/admin/vacantes", label: "Vacantes", icon: Briefcase },
   { href: "/admin/rrhh", label: "RRHH", icon: Users },
+  { href: "/admin/quienes-somos", label: "Quiénes somos", icon: Building2 },
+  { href: "/admin/ajustes", label: "Ajustes", icon: Settings },
 ];
 
 const ROADMAP = [

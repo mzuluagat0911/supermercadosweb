@@ -85,11 +85,30 @@ model AboutContent {
 }
 
 model SiteSettings {
-  id           String   @id @default("default")
-  contactEmail String
-  instagramUrl String?
-  facebookUrl  String?
-  updatedAt    DateTime @updatedAt
+  id                   String   @id @default("default")
+  contactEmail         String
+  instagramUrl         String?
+  facebookUrl          String?
+  separataTitle        String   @default("Gran Trasnochón")
+  separataDescription  String   @default("Pasa las páginas como en el periódico de ofertas.")
+  hrWhatsapp           String   @default("573163010885")
+  hrEmail              String   @default("gestion.elahorro@gmail.com")
+  updatedAt            DateTime @updatedAt
+}
+
+model JobOpening {
+  id        String   @id @default(cuid())
+  title     String
+  brand     String
+  imageUrl  String
+  salary    String
+  details   String
+  whatsapp  String
+  email     String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model HrArea {
