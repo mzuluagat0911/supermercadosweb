@@ -77,7 +77,7 @@ async function persistDatabase() {
   }
 
   const stored = await put(BLOB_PATH, fs.readFileSync(snapshot), {
-    access: "private",
+    access: "public",
     addRandomSuffix: false,
     allowOverwrite: true,
     contentType: "application/x-sqlite3",
@@ -92,7 +92,7 @@ async function syncRemoteDatabase() {
 
   try {
     result = await get(BLOB_PATH, {
-      access: "private",
+      access: "public",
       ...(globalForPrisma.dbEtag ? { ifNoneMatch: globalForPrisma.dbEtag } : {}),
     });
   } catch (error) {
@@ -127,7 +127,12 @@ async function syncRemoteDatabase() {
   }
 
   fs.copyFileSync(bundled, RUNTIME_DB);
-  await persistDatabase();
+  try {
+    await persistDatabase();
+  } catch (error) {
+    console.error("No se pudo publicar la base. El sitio sigue con la copia del despliegue.", error);
+    blobUnavailable = true;
+  }
 }
 
 async function openPrisma() {
